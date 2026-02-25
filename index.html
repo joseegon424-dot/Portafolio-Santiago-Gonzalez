@@ -1,0 +1,786 @@
+<!DOCTYPE html>
+<html lang="es">
+
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=1440">
+    <title>Santiago González — Desarrollo Web de Alto Nivel</title>
+    <meta name="description"
+        content="Portfolio de desarrollo web. Next.js, React, GSAP, Framer Motion, Tailwind. 27 proyectos entregados. Sitios que convierten." />
+
+    <!-- Clash Display & Satoshi via Fontshare -->
+    <link rel="preconnect" href="https://api.fontshare.com" />
+    <link href="https://api.fontshare.com/v2/css?f[]=clash-display@700,600,500&f[]=satoshi@400,500,700&display=swap"
+        rel="stylesheet" />
+
+    <!-- GSAP CDN -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/gsap.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/ScrollTrigger.min.js" defer></script>
+
+    <!-- Lenis Smooth Scroll -->
+    <script src="https://cdn.jsdelivr.net/npm/lenis@1.1.14/dist/lenis.min.js" defer></script>
+
+    <!-- SplitType for text animations -->
+    <script src="https://cdn.jsdelivr.net/npm/split-type@0.3.4/umd/index.min.js" defer></script>
+
+    <link rel="stylesheet" href="style.css" />
+</head>
+
+<body>
+
+    <!-- ══════════════ PRELOADER ══════════════ -->
+    <div class="preloader" id="preloader" aria-hidden="true">
+        <div class="pre-bg"></div>
+
+        <!-- Antorcha SVG animada -->
+        <div class="pre-torch">
+            <!-- Llama SVG (lima eléctrico) -->
+            <svg class="torch-flame" viewBox="0 0 80 120" xmlns="http://www.w3.org/2000/svg">
+                <defs>
+                    <filter id="flameBlur">
+                        <feGaussianBlur stdDeviation="2.5" result="blur" />
+                        <feMerge>
+                            <feMergeNode in="blur" />
+                            <feMergeNode in="SourceGraphic" />
+                        </feMerge>
+                    </filter>
+                    <radialGradient id="flameGrad" cx="50%" cy="80%" r="60%">
+                        <stop offset="0%" stop-color="#e8ff3d" stop-opacity="1" />
+                        <stop offset="40%" stop-color="#c8e000" stop-opacity="0.8" />
+                        <stop offset="100%" stop-color="#050507" stop-opacity="0" />
+                    </radialGradient>
+                    <radialGradient id="coreGrad" cx="50%" cy="70%" r="40%">
+                        <stop offset="0%" stop-color="#ffffff" stop-opacity="0.95" />
+                        <stop offset="50%" stop-color="#e8ff3d" stop-opacity="0.7" />
+                        <stop offset="100%" stop-color="#e8ff3d" stop-opacity="0" />
+                    </radialGradient>
+                </defs>
+                <!-- Llama exterior -->
+                <path class="flame-outer"
+                    d="M40 110 C20 90 10 70 18 50 C22 38 28 30 32 22 C35 15 36 8 40 2 C44 8 45 15 48 22 C52 30 58 38 62 50 C70 70 60 90 40 110Z"
+                    fill="url(#flameGrad)" filter="url(#flameBlur)" />
+                <!-- Llama media -->
+                <path class="flame-mid"
+                    d="M40 100 C26 82 20 65 26 48 C30 36 36 28 38 18 C40 12 40 6 40 2 C40 6 40 12 42 18 C44 28 50 36 54 48 C60 65 54 82 40 100Z"
+                    fill="#d4f000" opacity="0.7" />
+                <!-- Core blanco/lima -->
+                <ellipse class="flame-core" cx="40" cy="65" rx="10" ry="20" fill="url(#coreGrad)" />
+                <!-- Glow de base -->
+                <ellipse class="flame-glow" cx="40" cy="108" rx="20" ry="6" fill="#e8ff3d" opacity="0.4"
+                    filter="url(#flameBlur)" />
+            </svg>
+
+            <!-- Mango de la antorcha -->
+            <svg class="torch-handle" viewBox="0 0 40 80" xmlns="http://www.w3.org/2000/svg">
+                <rect x="14" y="0" width="12" height="70" rx="6" fill="#1a1a20" />
+                <rect x="16" y="0" width="8" height="70" rx="4" fill="#2a2a35" />
+                <!-- Detalles del mango -->
+                <rect x="13" y="10" width="14" height="3" rx="1.5" fill="#e8ff3d" opacity="0.4" />
+                <rect x="13" y="25" width="14" height="3" rx="1.5" fill="#e8ff3d" opacity="0.3" />
+                <rect x="13" y="40" width="14" height="3" rx="1.5" fill="#e8ff3d" opacity="0.2" />
+            </svg>
+
+            <!-- Emisor de chispas -->
+            <div class="spark-container">
+                <div class="spark spark-1"></div>
+                <div class="spark spark-2"></div>
+                <div class="spark spark-3"></div>
+                <div class="spark spark-4"></div>
+                <div class="spark spark-5"></div>
+            </div>
+        </div>
+
+        <!-- Contador + logo -->
+        <div class="pre-info">
+            <div class="pre-logo">SG<span>.</span></div>
+            <div class="pre-counter"><span id="preCount">0</span><span class="pre-pct">%</span></div>
+            <div class="pre-bar">
+                <div class="pre-bar-fill" id="preBar"></div>
+            </div>
+            <div class="pre-label">Cargando experiencia...</div>
+        </div>
+    </div>
+
+    <!-- ══════════════ SCROLL PROGRESS ══════════════ -->
+    <div id="scroll-progress" aria-hidden="true"></div>
+
+    <!-- ══════════════ CURSOR ══════════════ -->
+    <div class="cursor" id="cursor"></div>
+    <div class="cursor-follower" id="cursorFollower"></div>
+
+    <!-- ══════════════ NAV ══════════════ -->
+    <nav class="nav" id="nav">
+        <a class="nav-logo" href="#">SG<span>.</span></a>
+        <ul class="nav-links">
+            <li><a href="#stack">Stack</a></li>
+            <li><a href="#trabajo">Trabajo</a></li>
+            <li><a href="#contacto" class="nav-cta-link">Hablemos →</a></li>
+        </ul>
+    </nav>
+
+    <!-- ══════════════ HERO ══════════════ -->
+    <section class="hero" id="hero">
+
+        <!-- Noise texture overlay -->
+        <div class="hero-noise" aria-hidden="true"></div>
+        <!-- Grid lines deco -->
+        <div class="hero-grid" aria-hidden="true"></div>
+
+        <!-- Floating portrait — B&W dramático -->
+        <div class="hero-portrait" aria-hidden="true">
+            <img src="1.jpeg" alt="Santiago González" loading="eager">
+            <div class="hero-portrait-glow"></div>
+        </div>
+
+        <div class="hero-inner">
+
+            <div class="hero-eyebrow">
+                <span class="eyebrow-line"></span>
+                <span class="eyebrow-text">Desarrollo web · 27 proyectos entregados</span>
+            </div>
+
+            <h1 class="hero-h1">
+                <span class="h1-row">
+                    <span class="h1-word reveal">Sitios</span>
+                    <span class="h1-word reveal italic-word">que</span>
+                </span>
+                <span class="h1-row">
+                    <span class="h1-word reveal">no se</span>
+                    <span class="h1-word reveal h1-outline">olvidan</span>
+                </span>
+                <span class="h1-row">
+                    <span class="h1-word reveal">y que</span>
+                    <span class="h1-word reveal accent-word">venden.</span>
+                </span>
+            </h1>
+
+            <div class="hero-bottom">
+                <p class="hero-desc reveal-fade">
+                    Construyo con <strong>Next.js</strong>, <strong>React</strong>, <strong>GSAP</strong>,
+                    <strong>Framer Motion</strong>, <strong>Barba.js</strong> y <strong>Tailwind</strong>.
+                    Cada proyecto es rápido, accesible y memorable.
+                </p>
+
+                <div class="hero-cta-row reveal-fade">
+                    <a href="#trabajo" class="btn-primary">
+                        <span>Ver el trabajo</span>
+                        <svg width="16" height="16" viewBox="0 0 16 16" fill="none">
+                            <path d="M3 8h10M9 4l4 4-4 4" stroke="currentColor" stroke-width="1.5"
+                                stroke-linecap="round" stroke-linejoin="round" />
+                        </svg>
+                    </a>
+                    <a href="https://wa.me/573226529721?text=Hola%20Santiago%2C%20vi%20tu%20portfolio%20y%20me%20interesa%20hablar%20sobre%20un%20proyecto."
+                        target="_blank" rel="noopener" class="btn-ghost">Solicitar cotización</a>
+                </div>
+            </div>
+
+        </div>
+
+        <!-- Floating stat pills -->
+        <div class="hero-stats" aria-label="Estadísticas">
+            <div class="stat-pill reveal-fade">
+                <span class="stat-n">27</span>
+                <span class="stat-l">Proyectos</span>
+            </div>
+            <div class="stat-pill reveal-fade">
+                <span class="stat-n">&lt; 2s</span>
+                <span class="stat-l">Carga</span>
+            </div>
+            <div class="stat-pill reveal-fade">
+                <span class="stat-n">100%</span>
+                <span class="stat-l">Custom</span>
+            </div>
+        </div>
+
+        <!-- Scroll hint -->
+        <div class="scroll-hint" aria-hidden="true">
+            <span>scroll</span>
+            <div class="scroll-line"></div>
+        </div>
+
+    </section>
+
+    <!-- ══════════════ STACK GRID ══════════════ -->
+    <section class="stack-section" id="stack">
+        <div class="stack-container">
+            <div class="stack-header">
+                <div class="section-tag">Stack tecnológico real</div>
+                <h2 class="stack-title">Cada herramienta,<br /><em>dominada.</em></h2>
+                <p class="stack-sub">Extraído directamente de los <code>package.json</code> de cada proyecto.</p>
+            </div>
+
+            <div class="stack-grid">
+
+                <!-- Next.js -->
+                <div class="stack-card stack-card--featured" data-tech="Next.js">
+                    <div class="sc-glow"></div>
+                    <svg class="sc-logo" viewBox="0 0 394 80" fill="none" xmlns="http://www.w3.org/2000/svg"
+                        aria-label="Next.js">
+                        <path d="M261.919 0.0330722H330.547V12.7H303.323V79.339H289.71V12.7H261.919V0.0330722Z"
+                            fill="currentColor" />
+                        <path
+                            d="M149.052 0.0330722V12.7H94.0421V33.0772H138.281V45.7441H94.0421V66.6721H149.052V79.339H80.43V0.0330722H149.052Z"
+                            fill="currentColor" />
+                        <path
+                            d="M183.32 0.0330722L214.584 59.8771L245.848 0.0330722H260.388L221.608 79.339H207.559L168.779 0.0330722H183.32Z"
+                            fill="currentColor" />
+                        <path
+                            d="M6.71963 0.0330722H30.2046L82.2533 79.339H67.0038L54.5896 60.4684H23.3258L10.9116 79.339H0L6.71963 0.0330722ZM38.9058 48.0613L38.9334 48.0166L23.6746 24.4484L8.82603 48.0613H38.9058Z"
+                            fill="currentColor" />
+                    </svg>
+                    <span class="sc-name">Next.js</span>
+                    <span class="sc-version">v15 · v16</span>
+                </div>
+
+                <!-- React -->
+                <div class="stack-card" data-tech="React">
+                    <div class="sc-glow"></div>
+                    <svg class="sc-logo" viewBox="0 0 841.9 595.3" xmlns="http://www.w3.org/2000/svg"
+                        aria-label="React">
+                        <path
+                            d="M666.3 296.5c0-32.5-40.7-63.3-103.1-82.4 14.4-63.6 8-114.2-20.2-130.4-6.5-3.8-14.1-5.6-22.4-5.6v22.3c4.6 0 8.3.9 11.4 2.6 13.6 7.8 19.5 37.5 14.9 75.7-1.1 9.4-2.9 19.3-5.1 29.4-19.6-4.8-41-8.5-63.5-10.9-13.5-18.5-27.5-35.3-41.6-50 32.6-30.3 63.2-46.9 84-46.9V78c-27.5 0-63.5 19.6-99.9 53.6-36.4-33.8-72.4-53.2-99.9-53.2v22.3c20.7 0 51.4 16.5 84 46.6-14 14.7-28 31.4-41.3 49.9-22.6 2.4-44 6.1-63.6 11-2.3-10-4-19.7-5.2-29-4.7-38.2 1.1-67.9 14.6-75.8 3-1.8 6.9-2.6 11.5-2.6V78.5c-8.4 0-16 1.8-22.6 5.6-28.1 16.2-34.4 66.7-19.9 130.1-62.2 19.2-102.7 49.9-102.7 82.3 0 32.5 40.7 63.3 103.1 82.4-14.4 63.6-8 114.2 20.2 130.4 6.5 3.8 14.1 5.6 22.5 5.6 27.5 0 63.5-19.6 99.9-53.6 36.4 33.8 72.4 53.2 99.9 53.2 8.4 0 16-1.8 22.6-5.6 28.1-16.2 34.4-66.7 19.9-130.1 62-19.1 102.5-49.9 102.5-82.3zm-130.2-66.7c-3.7 12.9-8.3 26.2-13.5 39.5-4.1-8-8.4-16-13.1-24-4.6-8-9.5-15.8-14.4-23.4 14.2 2.1 27.9 4.7 41 7.9zm-45.8 106.5c-7.8 13.5-15.8 26.3-24.1 38.2-14.9 1.3-30 2-45.2 2-15.1 0-30.2-.7-45-1.9-8.3-11.9-16.4-24.6-24.2-38-7.6-13.1-14.5-26.4-20.8-39.8 6.2-13.4 13.2-26.8 20.7-39.9 7.8-13.5 15.8-26.3 24.1-38.2 14.9-1.3 30-2 45.2-2 15.1 0 30.2.7 45 1.9 8.3 11.9 16.4 24.6 24.2 38 7.6 13.1 14.5 26.4 20.8 39.8-6.3 13.4-13.2 26.8-20.7 39.9zm32.3-13c5.4 13.4 10 26.8 13.8 39.8-13.1 3.2-26.9 5.9-41.2 8 4.9-7.7 9.8-15.6 14.4-23.7 4.6-8 8.9-16.1 13-24.1zM421.2 430c-9.3-9.6-18.6-20.3-27.8-32 9 .4 18.2.7 27.5.7 9.4 0 18.7-.2 27.8-.7-9 11.7-18.3 22.4-27.5 32zm-74.4-58.9c-14.2-2.1-27.9-4.7-41-7.9 3.7-12.9 8.3-26.2 13.5-39.5 4.1 8 8.4 16 13.1 24 4.7 8 9.5 15.8 14.4 23.4zM420.7 163c9.3 9.6 18.6 20.3 27.8 32-9-.4-18.2-.7-27.5-.7-9.4 0-18.7.2-27.8.7 9-11.7 18.3-22.4 27.5-32zm-74 58.9c-4.9 7.7-9.8 15.6-14.4 23.7-4.6 8-8.9 16.1-13 24.1-5.4-13.4-10-26.8-13.8-39.8 13.1-3.1 26.9-5.8 41.2-7.9zm-90.5 125.2c-35.4-15.1-58.3-34.9-58.3-50.6 0-15.7 22.9-35.6 58.3-50.6 8.6-3.7 18-7 27.7-10.1 5.7 19.6 13.2 40 22.5 60.9-9.2 20.8-16.6 41.1-22.2 60.6-9.9-3.1-19.3-6.5-28-10.2zM310 490c-13.6-7.8-19.5-37.5-14.9-75.7 1.1-9.4 2.9-19.3 5.1-29.4 19.6 4.8 41 8.5 63.5 10.9 13.5 18.5 27.5 35.3 41.6 50-32.6 30.3-63.2 46.9-84 46.9-4.5-.1-8.3-1-11.3-2.7zm237.2-76.2c4.7 38.2-1.1 67.9-14.6 75.8-3 1.8-6.9 2.6-11.5 2.6-20.7 0-51.4-16.5-84-46.6 14-14.7 28-31.4 41.3-49.9 22.6-2.4 44-6.1 63.6-11 2.3 10.1 4.1 19.8 5.2 29.1zm38.5-66.7c-8.6 3.7-18 7-27.7 10.1-5.7-19.6-13.2-40-22.5-60.9 9.2-20.8 16.6-41.1 22.2-60.6 9.9 3.1 19.3 6.5 28 10.2 35.4 15.1 58.3 34.9 58.3 50.6-.1 15.7-23 35.6-58.3 50.6z"
+                            fill="currentColor" />
+                    </svg>
+                    <span class="sc-name">React 19</span>
+                    <span class="sc-version">Concurrent</span>
+                </div>
+
+                <!-- Vite -->
+                <div class="stack-card" data-tech="Vite">
+                    <div class="sc-glow"></div>
+                    <svg class="sc-logo" viewBox="0 0 410 404" xmlns="http://www.w3.org/2000/svg" aria-label="Vite">
+                        <path
+                            d="M399.641 59.5246L215.643 388.545C211.844 395.338 202.084 395.378 198.228 388.618L10.5817 59.5563C6.38087 52.1896 12.6802 43.2665 21.0281 44.7586L205.005 77.6824C206.979 78.0396 209.008 78.0508 210.985 77.7147L393.782 44.8942C402.126 43.3811 408.44 52.2988 399.641 59.5246Z"
+                            fill="url(#vite-a)" />
+                        <path
+                            d="M292.965 1.5744L156.801 28.2552C154.563 28.6937 152.906 30.5903 152.771 32.8664L144.395 174.33C144.198 177.662 147.258 180.248 150.51 179.498L188.42 170.749C191.967 169.938 195.172 172.928 194.839 176.562L182.085 304.776C181.711 308.631 186.391 310.908 189.053 308.087L201.895 294.993C204.591 292.138 209.342 294.516 208.874 298.406L191.397 442.279C190.892 446.468 196.865 448.353 199.282 444.826L201.572 441.456L336.165 195.461C338.131 191.796 334.924 187.493 330.88 188.376L291.198 196.846C287.575 197.642 284.581 194.111 285.854 190.644L331.015 64.6903C332.192 61.4745 329.603 58.1156 326.197 58.6604L292.965 1.5744Z"
+                            fill="url(#vite-b)" />
+                        <defs>
+                            <linearGradient id="vite-a" x1="6" x2="235" y1="32.5" y2="344"
+                                gradientUnits="userSpaceOnUse">
+                                <stop stop-color="#41D1FF" />
+                                <stop offset="1" stop-color="#BD34FE" />
+                            </linearGradient>
+                            <linearGradient id="vite-b" x1="194.651" x2="236" y1="8.81818" y2="292.158"
+                                gradientUnits="userSpaceOnUse">
+                                <stop stop-color="#FF3CAC" />
+                                <stop offset=".418" stop-color="#C850C0" />
+                                <stop offset="1" stop-color="#FFED00" />
+                            </linearGradient>
+                        </defs>
+                    </svg>
+                    <span class="sc-name">Vite</span>
+                    <span class="sc-version">v7</span>
+                </div>
+
+                <!-- GSAP -->
+                <div class="stack-card" data-tech="GSAP">
+                    <div class="sc-glow"></div>
+                    <svg class="sc-logo sc-logo--text" viewBox="0 0 200 55" xmlns="http://www.w3.org/2000/svg"
+                        aria-label="GSAP">
+                        <text x="10" y="44" font-family="'Arial Black',sans-serif" font-weight="900" font-size="52"
+                            fill="#88CE02" letter-spacing="-2">GSAP</text>
+                    </svg>
+                    <span class="sc-name">GSAP 3.14</span>
+                    <span class="sc-version">ScrollTrigger · @gsap/react</span>
+                </div>
+
+                <!-- Three.js -->
+                <div class="stack-card" data-tech="Three.js">
+                    <div class="sc-glow"></div>
+                    <svg class="sc-logo" viewBox="0 0 300 300" xmlns="http://www.w3.org/2000/svg" aria-label="Three.js">
+                        <g fill="currentColor">
+                            <polygon points="149.376,174.251 75.368,300 0,300 112.384,109.872" />
+                            <polygon points="300,300 262.632,300 112.384,41.749 149.376,0 300,0" />
+                        </g>
+                    </svg>
+                    <span class="sc-name">Three.js</span>
+                    <span class="sc-version">WebGL · 3D</span>
+                </div>
+
+                <!-- Lenis -->
+                <div class="stack-card" data-tech="Lenis">
+                    <div class="sc-glow"></div>
+                    <svg class="sc-logo sc-logo--text" viewBox="0 0 200 60" xmlns="http://www.w3.org/2000/svg"
+                        aria-label="Lenis">
+                        <text x="4" y="48" font-family="'Arial',sans-serif" font-weight="700" font-size="54"
+                            fill="currentColor" letter-spacing="-3">lenis</text>
+                    </svg>
+                    <span class="sc-name">Lenis</span>
+                    <span class="sc-version">Smooth scroll</span>
+                </div>
+
+                <!-- Split Type -->
+                <div class="stack-card" data-tech="Split Type">
+                    <div class="sc-glow"></div>
+                    <svg class="sc-logo sc-logo--text" viewBox="0 0 230 60" xmlns="http://www.w3.org/2000/svg"
+                        aria-label="Split Type">
+                        <text x="4" y="48" font-family="'Arial',sans-serif" font-weight="800" font-size="36"
+                            fill="currentColor">Split</text>
+                        <text x="4" y="60" font-family="'Arial',sans-serif" font-weight="400" font-size="20"
+                            fill="currentColor" opacity="0.5">Type</text>
+                    </svg>
+                    <span class="sc-name">Split Type</span>
+                    <span class="sc-version">Text animation</span>
+                </div>
+
+                <!-- TypeScript -->
+                <div class="stack-card" data-tech="TypeScript">
+                    <div class="sc-glow"></div>
+                    <svg class="sc-logo" viewBox="0 0 512 512" xmlns="http://www.w3.org/2000/svg"
+                        aria-label="TypeScript">
+                        <rect width="512" height="512" rx="50" fill="#3178c6" />
+                        <path fill="#fff"
+                            d="M317 407v50c8 4 18 7 29 9s23 3 36 3c12 0 23-1 34-4s21-7 29-13 15-14 19-23 7-21 7-34c0-10-2-19-5-27s-8-15-14-21-13-12-22-17-19-10-30-15c-8-4-15-7-21-11s-11-7-14-11-5-8-5-13c0-4 1-8 3-11s6-6 10-8 8-3 13-3 10 1 16 3 11 4 16 7l10-46c-9-3-18-6-28-7s-19-2-29-2c-12 0-23 2-33 5s-19 8-27 14-13 14-17 24-6 20-6 31c0 15 4 28 12 38s21 19 37 26c8 4 16 8 22 11s11 7 15 11 6 8 6 13c0 5-1 9-3 12s-5 6-9 8-8 3-13 3-11-1-17-3-13-6-20-11z M183 299l117 0 0-47-117 0 0-43 123 0 0-46z" />
+                    </svg>
+                    <span class="sc-name">TypeScript</span>
+                    <span class="sc-version">Type-safe</span>
+                </div>
+
+                <!-- Zustand -->
+                <div class="stack-card" data-tech="Zustand">
+                    <div class="sc-glow"></div>
+                    <svg class="sc-logo sc-logo--text" viewBox="0 0 240 60" xmlns="http://www.w3.org/2000/svg"
+                        aria-label="Zustand">
+                        <text x="4" y="48" font-family="'Georgia',serif" font-weight="700" font-size="44"
+                            fill="currentColor" letter-spacing="-1">🐻</text>
+                        <text x="60" y="44" font-family="'Arial',sans-serif" font-weight="700" font-size="32"
+                            fill="currentColor">Zustand</text>
+                    </svg>
+                    <span class="sc-name">Zustand</span>
+                    <span class="sc-version">State mgmt</span>
+                </div>
+
+                <!-- Vercel -->
+                <div class="stack-card" data-tech="Vercel">
+                    <div class="sc-glow"></div>
+                    <svg class="sc-logo" viewBox="0 0 76 65" xmlns="http://www.w3.org/2000/svg" aria-label="Vercel">
+                        <path d="M37.5274 0L75.0548 65H0L37.5274 0Z" fill="currentColor" />
+                    </svg>
+                    <span class="sc-name">Vercel</span>
+                    <span class="sc-version">Deploy</span>
+                </div>
+
+                <!-- HTML5 / CSS3 -->
+                <div class="stack-card" data-tech="HTML5">
+                    <div class="sc-glow"></div>
+                    <svg class="sc-logo" viewBox="0 0 452 520" xmlns="http://www.w3.org/2000/svg" aria-label="HTML5">
+                        <path d="M41 460L0 0h451l-41 460-185 52L41 460z" fill="#e34f26" />
+                        <path d="M226 488l149-41 35-394H226V488z" fill="#ef652a" />
+                        <path d="M226 208H149l-5-58h82V94H84l15 171h127v-57zm1 147l-67-17-4-49H99l8 89 120 33v-56z"
+                            fill="#fff" />
+                        <path d="M226 265v57l66 18 4-47h-70zm0-171v56h140l-4-56H226z" fill="#ebebeb" />
+                    </svg>
+                    <span class="sc-name">HTML5 · CSS3</span>
+                    <span class="sc-version">Semántica</span>
+                </div>
+
+                <!-- Barba.js + Vanilla JS -->
+                <div class="stack-card" data-tech="Barba.js">
+                    <div class="sc-glow"></div>
+                    <svg class="sc-logo sc-logo--text" viewBox="0 0 200 60" xmlns="http://www.w3.org/2000/svg"
+                        aria-label="Barba.js">
+                        <text x="4" y="48" font-family="'Arial Black',sans-serif" font-weight="900" font-size="44"
+                            fill="currentColor" letter-spacing="-2">b</text>
+                        <text x="40" y="48" font-family="'Arial',sans-serif" font-weight="700" font-size="38"
+                            fill="currentColor">arba.js</text>
+                    </svg>
+                    <span class="sc-name">Barba.js</span>
+                    <span class="sc-version">Page transitions</span>
+                </div>
+
+            </div>
+        </div>
+    </section>
+
+    <!-- ══════════════ VALUE PROPS ══════════════ -->
+    <section class="value-section">
+        <div class="value-container">
+            <div class="value-label">Por qué importa</div>
+            <div class="value-grid">
+
+                <article class="v-card" data-index="01">
+                    <div class="v-card-top">
+                        <span class="v-index">01</span>
+                        <svg class="v-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.4">
+                            <path d="M13 2L3 14h9l-1 8 10-12h-9l1-8z" />
+                        </svg>
+                    </div>
+                    <h3>Velocidad que Google premia</h3>
+                    <p>Core Web Vitals en verde. Cada milisegundo cuenta en conversión. Optimizo assets, lazy-loading y
+                        code-splitting desde el primer commit.</p>
+                </article>
+
+                <article class="v-card" data-index="02">
+                    <div class="v-card-top">
+                        <span class="v-index">02</span>
+                        <svg class="v-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.4">
+                            <rect x="2" y="3" width="20" height="14" rx="2" />
+                            <path d="M8 21h8M12 17v4" />
+                        </svg>
+                    </div>
+                    <h3>Animaciones que retienen</h3>
+                    <p>GSAP ScrollTrigger, Framer Motion y Barba.js aplicados con criterio. El movimiento guía la
+                        atención, nunca la distrae.</p>
+                </article>
+
+                <article class="v-card" data-index="03">
+                    <div class="v-card-top">
+                        <span class="v-index">03</span>
+                        <svg class="v-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.4">
+                            <path d="M12 2a10 10 0 1 0 0 20A10 10 0 0 0 12 2z" />
+                            <path
+                                d="M2 12h20M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10A15.3 15.3 0 0 1 12 2z" />
+                        </svg>
+                    </div>
+                    <h3>Stack moderno, código mantenible</h3>
+                    <p>Next.js App Router, React 18, Vite, TypeScript. Código que otro desarrollador puede entender y
+                        escalar sin pesadillas.</p>
+                </article>
+
+                <article class="v-card" data-index="04">
+                    <div class="v-card-top">
+                        <span class="v-index">04</span>
+                        <svg class="v-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.4">
+                            <path d="M22 11.08V12a10 10 0 1 1-5.93-9.14" />
+                            <polyline points="22,4 12,14.01 9,11.01" />
+                        </svg>
+                    </div>
+                    <h3>Conversión por diseño</h3>
+                    <p>Jerarquía visual, CTA estratégicos y flujo de usuario probado. Cada decisión de diseño tiene una
+                        razón orientada al resultado.</p>
+                </article>
+
+            </div>
+        </div>
+    </section>
+
+    <!-- ══════════════ STORY SECTION ══════════════ -->
+    <section class="story-section" id="historia">
+        <div class="story-container">
+            <div class="story-content">
+                <div class="section-tag">Mi Historia</div>
+                <h2 class="story-h2">19 años.<br /><span>Todo autodidacta.</span></h2>
+                <p class="story-p">
+                    Sin universidad. Sin cursos pagados. Sin certificados.
+                    Solo YouTube, <strong>cientos de horas de tutoriales</strong>, y la terquedad de un adolescente
+                    que no acepta "eso es muy difícil para tu nivel".
+                </p>
+
+                <div class="quote-box">
+                    <div class="quote-overline">La filosofía detrás del trabajo</div>
+                    <blockquote>
+                        "Los buenos artistas <span>copian</span>.<br />
+                        Los grandes artistas <span>roban</span>."
+                    </blockquote>
+                    <cite>— Pablo Picasso</cite>
+                    <div class="quote-explanation">
+                        Robar no es plagiar. Es <strong>desmontar</strong> el trabajo de los mejores,
+                        entender el <em>cómo</em> y el <em>por qué</em> de cada decisión técnica,
+                        y reconstruirlo desde cero con tus manos — hasta que ese código se convierte en tuyo.
+                        Eso es exactamente lo que hice con cada uno de los 27 proyectos de este portfolio.
+                    </div>
+                </div>
+
+                <p class="story-p">
+                    Cada uno de estos sitios es una <strong>reconstrucción técnica a nivel de producción</strong>:
+                    GSAP 3.14, Lenis, Three.js, Barba.js, React 19, Next.js 16.
+                    No inventé la rueda — aprendí a construirla viendo a los maestros, línea por línea.
+                </p>
+            </div>
+
+            <div class="story-visual">
+                <!-- Foto personal 2.jpeg — luz naranja cálida -->
+                <div class="story-photo-wrap">
+                    <img src="2.jpeg" alt="Santiago González trabajando" loading="lazy" class="story-photo">
+                    <div class="story-photo-badge">
+                        <span class="badge-num">+500h</span>
+                        <span class="badge-label">de tutoriales</span>
+                    </div>
+                </div>
+                <div class="visual-card">
+                    <div class="card-glow"></div>
+                    <span class="visual-num">19</span>
+                    <span class="visual-label">Años de edad</span>
+                </div>
+                <div class="visual-card">
+                    <div class="card-glow"></div>
+                    <span class="visual-num">27</span>
+                    <span class="visual-label">Proyectos reales</span>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- ══════════════ MASTERS CAROUSEL ══════════════ -->
+    <section class="masters-section">
+        <div class="masters-container">
+            <div class="masters-header">
+                <div class="section-tag">Mis Maestros</div>
+                <h2 class="masters-h2">Aprendiendo de los <span>mejores.</span></h2>
+                <p>A ellos les debo la técnica, la estética y la disciplina.</p>
+            </div>
+
+            <div class="masters-grid">
+
+                <!-- ── FILA 1 ── -->
+                <a href="https://www.youtube.com/@ViktorOddy" target="_blank" rel="noopener" class="master-card">
+                    <div class="coin">
+                        <div class="coin-inner">
+                            <div class="coin-front">
+                                <span class="coin-initial">VO</span>
+                                <span class="coin-label">Hover</span>
+                            </div>
+                            <div class="coin-back">
+                                <img src="Viktor Oddy.jpg" alt="Viktor Oddy" loading="lazy">
+                            </div>
+                        </div>
+                    </div>
+                    <div class="master-info">
+                        <h4>Viktor Oddy</h4>
+                        <span>Creative Development</span>
+                    </div>
+                </a>
+
+                <a href="https://www.youtube.com/@iljavaneck" target="_blank" rel="noopener" class="master-card">
+                    <div class="coin">
+                        <div class="coin-inner">
+                            <div class="coin-front">
+                                <span class="coin-initial">IV</span>
+                                <span class="coin-label">Hover</span>
+                            </div>
+                            <div class="coin-back">
+                                <img src="Ilja van Eck.jpg" alt="Ilja van Eck" loading="lazy">
+                            </div>
+                        </div>
+                    </div>
+                    <div class="master-info">
+                        <h4>Ilja van Eck</h4>
+                        <span>Interactive Design</span>
+                    </div>
+                </a>
+
+                <a href="https://www.youtube.com/@codegrid" target="_blank" rel="noopener" class="master-card">
+                    <div class="coin">
+                        <div class="coin-inner">
+                            <div class="coin-front">
+                                <span class="coin-initial">CG</span>
+                                <span class="coin-label">Hover</span>
+                            </div>
+                            <div class="coin-back">
+                                <img src="Codegrid.jpg" alt="Codegrid" loading="lazy">
+                            </div>
+                        </div>
+                    </div>
+                    <div class="master-info">
+                        <h4>Codegrid</h4>
+                        <span>Web Sauce</span>
+                    </div>
+                </a>
+
+                <!-- ── FILA 2 ── -->
+                <a href="https://www.youtube.com/@DesignCodeTeam" target="_blank" rel="noopener" class="master-card">
+                    <div class="coin">
+                        <div class="coin-inner">
+                            <div class="coin-front">
+                                <span class="coin-initial">DC</span>
+                                <span class="coin-label">Hover</span>
+                            </div>
+                            <div class="coin-back">
+                                <img src="DesignCode.jpg" alt="DesignCode" loading="lazy">
+                            </div>
+                        </div>
+                    </div>
+                    <div class="master-info">
+                        <h4>DesignCode</h4>
+                        <span>UI &amp; Frameworks</span>
+                    </div>
+                </a>
+
+                <a href="https://www.youtube.com/@bycrawford" target="_blank" rel="noopener" class="master-card">
+                    <div class="coin">
+                        <div class="coin-inner">
+                            <div class="coin-front">
+                                <span class="coin-initial">SC</span>
+                                <span class="coin-label">Hover</span>
+                            </div>
+                            <div class="coin-back">
+                                <img src="Sam Crawford  Squarespace Expert.jpg" alt="Sam Crawford" loading="lazy">
+                            </div>
+                        </div>
+                    </div>
+                    <div class="master-info">
+                        <h4>Sam Crawford</h4>
+                        <span>Squarespace &amp; SEO</span>
+                    </div>
+                </a>
+
+                <a href="https://www.youtube.com/@sameer-vish0" target="_blank" rel="noopener" class="master-card">
+                    <div class="coin">
+                        <div class="coin-inner">
+                            <div class="coin-front">
+                                <span class="coin-initial">SV</span>
+                                <span class="coin-label">Hover</span>
+                            </div>
+                            <div class="coin-back">
+                                <img src="Sameer Vish.jpg" alt="Sameer Vish" loading="lazy">
+                            </div>
+                        </div>
+                    </div>
+                    <div class="master-info">
+                        <h4>Sameer Vish</h4>
+                        <span>AI &amp; Tech</span>
+                    </div>
+                </a>
+
+                <!-- ── FILA 3 centrada ── -->
+                <a href="https://www.youtube.com/@UICollectiveDesign" target="_blank" rel="noopener"
+                    class="master-card master-card--center">
+                    <div class="coin">
+                        <div class="coin-inner">
+                            <div class="coin-front">
+                                <span class="coin-initial">UI</span>
+                                <span class="coin-label">Hover</span>
+                            </div>
+                            <div class="coin-back">
+                                <img src="UI Collective.jpg" alt="UI Collective" loading="lazy">
+                            </div>
+                        </div>
+                    </div>
+                    <div class="master-info">
+                        <h4>UI Collective</h4>
+                        <span>Design Systems</span>
+                    </div>
+                </a>
+
+            </div>
+        </div>
+    </section>
+
+    <!-- ══════════════ WORK GRID ══════════════ -->
+    <section class="work-section" id="trabajo">
+        <div class="work-head">
+            <div class="work-label">Portafolio</div>
+            <h2 class="work-title">
+                El trabajo<br />
+                <em>habla.</em>
+            </h2>
+            <p class="work-sub">Pasa el cursor. Haz clic para ver el sitio en vivo.</p>
+        </div>
+
+        <div class="projects-grid" id="projectsGrid">
+            <!-- Generado por JS -->
+        </div>
+    </section>
+
+    <!-- ══════════════ SOBRE MÍ ══════════════ -->
+    <section class="about-section" id="sobre">
+        <div class="about-container">
+            <div class="about-photo-side">
+                <div class="about-photo-frame">
+                    <img src="3.jpeg" alt="Santiago González mirando al futuro" loading="lazy">
+                    <div class="about-photo-overlay"></div>
+                </div>
+            </div>
+            <div class="about-text-side">
+                <div class="section-tag">El humano detrás del código</div>
+                <h2 class="about-h2">Santiago<br /><span>González.</span></h2>
+                <p class="about-p">
+                    19 años. Colombia. Autodidacta de corazón.
+                    Empecé viendo tutoriales a la 1am porque no podía parar.
+                    Ahora construyo sitios que compiten con agencias de <strong>6 cifras</strong>.
+                </p>
+                <p class="about-p">
+                    Cada línea de código que escribo viene de <strong>horas de análisis</strong>,
+                    de entender por qué cada decisión de diseño existe.
+                    No finjo. Trabajo.
+                </p>
+                <div class="about-cta">
+                    <a href="https://wa.me/573226529721?text=Hola%20Santiago%2C%20vi%20tu%20portfolio%20y%20me%20interesa%20trabajar%20contigo."
+                        target="_blank" rel="noopener" class="btn-primary">
+                        <svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor"
+                            xmlns="http://www.w3.org/2000/svg">
+                            <path
+                                d="M17.472 14.382c-.297-.149-1.758-.867-2.03-.967-.273-.099-.471-.148-.67.15-.197.297-.767.966-.94 1.164-.173.199-.347.223-.644.075-.297-.15-1.255-.463-2.39-1.475-.883-.788-1.48-1.761-1.653-2.059-.173-.297-.018-.458.13-.606.134-.133.298-.347.446-.52.149-.174.198-.298.298-.497.099-.198.05-.371-.025-.52-.075-.149-.669-1.612-.916-2.207-.242-.579-.487-.5-.669-.51-.173-.008-.371-.01-.57-.01-.198 0-.52.074-.792.372-.272.297-1.04 1.016-1.04 2.479 0 1.462 1.065 2.875 1.213 3.074.149.198 2.096 3.2 5.077 4.487.709.306 1.262.489 1.694.625.712.227 1.36.195 1.871.118.571-.085 1.758-.719 2.006-1.413.248-.694.248-1.289.173-1.413-.074-.124-.272-.198-.57-.347m-5.421 7.403h-.004a9.87 9.87 0 01-5.031-1.378l-.361-.214-3.741.982.998-3.648-.235-.374a9.86 9.86 0 01-1.51-5.26c.001-5.45 4.436-9.884 9.888-9.884 2.64 0 5.122 1.03 6.988 2.898a9.825 9.825 0 012.893 6.994c-.003 5.45-4.437 9.884-9.885 9.884m8.413-18.297A11.815 11.815 0 0012.05 0C5.495 0 .16 5.335.157 11.892c0 2.096.547 4.142 1.588 5.945L.057 24l6.305-1.654a11.882 11.882 0 005.683 1.448h.005c6.554 0 11.89-5.335 11.893-11.893a11.821 11.821 0 00-3.48-8.413z" />
+                        </svg>
+                        <span>Escribir por WhatsApp</span>
+                    </a>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- ══════════════ CTA ══════════════ -->
+    <section class="cta-section" id="contacto">
+        <div class="cta-marquee-text" aria-hidden="true">
+            Hablemos · Hablemos · Hablemos · Hablemos · Hablemos ·&nbsp;
+        </div>
+        <div class="cta-inner">
+            <h2 class="cta-h2">¿Tu próximo<br /><em>proyecto</em>?</h2>
+            <p class="cta-sub">Respóndo en menos de 2 horas. Sin intermediarios.</p>
+            <a class="cta-btn"
+                href="https://wa.me/573226529721?text=Hola%20Santiago%2C%20vi%20tu%20portfolio%20y%20me%20gustar%C3%ADa%20cotizar%20un%20proyecto%20web.%20%C2%BFPodemos%20hablar%3F"
+                target="_blank" rel="noopener">
+                <svg width="22" height="22" viewBox="0 0 24 24" fill="currentColor">
+                    <path
+                        d="M17.472 14.382c-.297-.149-1.758-.867-2.03-.967-.273-.099-.471-.148-.67.15-.197.297-.767.966-.94 1.164-.173.199-.347.223-.644.075-.297-.15-1.255-.463-2.39-1.475-.883-.788-1.48-1.761-1.653-2.059-.173-.297-.018-.458.13-.606.134-.133.298-.347.446-.52.149-.174.198-.298.298-.497.099-.198.05-.371-.025-.52-.075-.149-.669-1.612-.916-2.207-.242-.579-.487-.5-.669-.51-.173-.008-.371-.01-.57-.01-.198 0-.52.074-.792.372-.272.297-1.04 1.016-1.04 2.479 0 1.462 1.065 2.875 1.213 3.074.149.198 2.096 3.2 5.077 4.487.709.306 1.262.489 1.694.625.712.227 1.36.195 1.871.118.571-.085 1.758-.719 2.006-1.413.248-.694.248-1.289.173-1.413-.074-.124-.272-.198-.57-.347m-5.421 7.403h-.004a9.87 9.87 0 01-5.031-1.378l-.361-.214-3.741.982.998-3.648-.235-.374a9.86 9.86 0 01-1.51-5.26c.001-5.45 4.436-9.884 9.888-9.884 2.64 0 5.122 1.03 6.988 2.898a9.825 9.825 0 012.893 6.994c-.003 5.45-4.437 9.884-9.885 9.884m8.413-18.297A11.815 11.815 0 0012.05 0C5.495 0 .16 5.335.157 11.892c0 2.096.547 4.142 1.588 5.945L.057 24l6.305-1.654a11.882 11.882 0 005.683 1.448h.005c6.554 0 11.89-5.335 11.893-11.893a11.821 11.821 0 00-3.48-8.413z" />
+                </svg>
+                <span>Contactar por WhatsApp</span>
+                <svg width="20" height="20" viewBox="0 0 24 24" fill="none">
+                    <path d="M5 12h14M13 6l6 6-6 6" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"
+                        stroke-linejoin="round" />
+                </svg>
+            </a>
+        </div>
+    </section>
+
+    <!-- ══════════════ FOOTER PROFESIONAL ══════════════ -->
+    <footer class="site-footer">
+        <div class="footer-top">
+            <div class="footer-brand">
+                <span class="f-logo">SG<span>.</span></span>
+                <p class="f-desc">Desarrollando soluciones de IA y experiencias web que definen el futuro digital.</p>
+                <div class="f-socials">
+                    <a href="https://wa.me/573216110300" target="_blank" aria-label="WhatsApp">
+                        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+                            stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                            <path
+                                d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72 12.84 12.84 0 0 0 .7 2.81 2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45 12.84 12.84 0 0 0 2.81.7A2 2 0 0 1 22 16.92z">
+                            </path>
+                        </svg>
+                    </a>
+                </div>
+            </div>
+
+            <div class="footer-nav">
+                <div class="f-col">
+                    <span class="f-col-title">Explorar</span>
+                    <ul class="f-links">
+                        <li><a href="#inicio">Inicio</a></li>
+                        <li><a href="#solucion">Solución</a></li>
+                        <li><a href="#trabajo">Portafolio</a></li>
+                        <li><a href="#sobre">Sobre mí</a></li>
+                    </ul>
+                </div>
+                <div class="f-col">
+                    <span class="f-col-title">Legal</span>
+                    <ul class="f-links">
+                        <li><a href="privacidad.html">Privacidad</a></li>
+                        <li><a href="terminos.html">Condiciones</a></li>
+                    </ul>
+                </div>
+            </div>
+        </div>
+
+        <div class="footer-bottom">
+            <p class="f-copy">© 2025 Santiago González. Todos los derechos reservados.</p>
+            <p class="f-tagline">Código que se siente<span>.</span></p>
+        </div>
+    </footer>
+
+
+    <script src="projects.js"></script>
+    <script src="main.js"></script>
+</body>
+
+</html>
